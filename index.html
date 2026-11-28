@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advent fürs Nervensystem – Goldgesund</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #123526;
+  --bg-deep: #0B2419;
+  --ink: #F4EBD3;
+  --ink-soft: #CFC6A6;
+  --gold: #E2BE63;
+  --gold-line: #C9A24A;
+  --door-1: #1E4A36;
+  --door-2: #2B5E43;
+  --door-3: #173F2E;
+  --door-4: #24553E;
+  --door-ink: #E8C873;
+  --inside: #F7F0DC;
+  --inside-ink: #2F4A3B;
+  --sheet: #FBF6E8;
+  --sheet-ink: #173F2E;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --star: rgba(226, 190, 99, 0.7);
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #123526;
+    --bg-deep: #0B2419;
+    --ink: #F4EBD3;
+    --ink-soft: #CFC6A6;
+    --gold: #E2BE63;
+    --gold-line: #C9A24A;
+    --door-1: #1E4A36;
+    --door-2: #2B5E43;
+    --door-3: #173F2E;
+    --door-4: #24553E;
+    --door-ink: #E8C873;
+    --inside: #F7F0DC;
+    --inside-ink: #2F4A3B;
+    --sheet: #FBF6E8;
+    --sheet-ink: #173F2E;
+    --shadow: rgba(0, 0, 0, 0.5);
+    --star: rgba(226, 190, 99, 0.7);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #123526;
+  --bg-deep: #0B2419;
+  --ink: #F4EBD3;
+  --ink-soft: #CFC6A6;
+  --gold: #E2BE63;
+  --gold-line: #C9A24A;
+  --door-1: #1E4A36;
+  --door-2: #2B5E43;
+  --door-3: #173F2E;
+  --door-4: #24553E;
+  --door-ink: #E8C873;
+  --inside: #F7F0DC;
+  --inside-ink: #2F4A3B;
+  --sheet: #FBF6E8;
+  --sheet-ink: #173F2E;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --star: rgba(226, 190, 99, 0.7);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 15% 8%, var(--star) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 78% 4%, var(--star) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 92% 22%, var(--star) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 40% 2%, var(--star) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 60% 14%, var(--star) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 28% 20%, var(--star) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 85% 12%, var(--star) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 5% 25%, var(--star) 0 1px, transparent 1.5px),
+    linear-gradient(180deg, var(--bg-deep), var(--bg) 420px);
+  background-repeat: no-repeat;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Karla", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  min-height: 100%;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
+header { max-width: 36em; margin-bottom: 40px; }
+h1 {
+  font-family: "Gloock", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  line-height: 1.05;
+  margin: 0 0 16px;
+  letter-spacing: -0.01em;
+  color: var(--gold);
+}
+.star-top { display: block; width: 44px; height: 44px; margin-bottom: 18px; }
+.garland { display: block; width: 100%; height: 26px; margin: 0 0 28px; }
+header p { margin: 0; color: var(--ink-soft); max-width: 32em; }
+.preview-note {
+  display: none;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px dashed var(--gold-line);
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+body.preview .preview-note { display: block; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: minmax(110px, auto);
+  grid-auto-flow: dense;
+  gap: 12px;
+}
+.door {
+  position: relative;
+  perspective: 900px;
+  border-radius: 6px;
+}
+.door.wide { grid-column: span 2; }
+.door.tall { grid-row: span 2; }
+.door.big { grid-column: span 2; grid-row: span 2; }
+.door button {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(.3,.7,.2,1);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 12px 14px;
+  color: var(--door-ink);
+  box-shadow: 0 0 0 1px rgba(226,190,99,0.55) inset, 0 0 0 5px rgba(0,0,0,0.08) inset, 0 8px 16px -8px var(--shadow);
+  z-index: 2;
+}
+.door button:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 3px; }
+.door .num {
+  font-family: "Gloock", Georgia, serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  line-height: 1;
+}
+.door.big .num { font-size: clamp(3rem, 9vw, 5rem); }
+.door .knob {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--gold-line);
+  transform: translateY(-50%);
+}
+.door .inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: var(--inside);
+  border: 1px solid var(--gold-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--inside-ink);
+  z-index: 1;
+}
+.door .inside span { font-family: "Gloock", Georgia, serif; color: #A9822E; font-size: 1.1rem; display: block; }
+.door .bow { position: absolute; right: 12px; bottom: 10px; width: 26px; height: 26px; }
+.door.big .bow { width: 44px; height: 44px; right: 16px; bottom: 14px; }
+.door.opened button { transform: rotateY(-105deg); box-shadow: none; }
+.door.opened .inside { cursor: pointer; }
+.c1 button { background: var(--door-1); }
+.c2 button { background: var(--door-2); }
+.c3 button { background: var(--door-3); }
+.c4 button { background: var(--door-4); }
+.door.shake button { animation: shake 0.4s; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  border: 1px solid var(--gold-line);
+  padding: 10px 18px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  box-shadow: 0 8px 24px -10px var(--shadow);
+  max-width: calc(100% - 32px);
+  text-align: center;
+  z-index: 30;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+dialog {
+  border: none;
+  border-radius: 14px;
+  padding: 0;
+  max-width: 34rem;
+  width: calc(100% - 32px);
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  border-top: 6px solid var(--gold-line);
+  box-shadow: 0 30px 60px -20px var(--shadow);
+}
+dialog::backdrop { background: rgba(6, 20, 14, 0.65); }
+.sheet { padding: 28px 28px 24px; position: relative; }
+.sheet .day {
+  font-family: "Gloock", Georgia, serif;
+  font-size: 3.4rem;
+  line-height: 1;
+  color: #A9822E;
+  margin: 0;
+}
+.sheet h2 {
+  font-family: "Gloock", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  margin: 8px 0 14px;
+}
+.sheet p { margin: 0 0 12px; }
+dialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.sheet h3 { font-family: "Gloock", Georgia, serif; font-weight: 400; font-size: 1.2rem; margin: 20px 0 8px; }
+.sheet ol { margin: 0 0 12px; padding-left: 1.3em; }
+.sheet li { margin-bottom: 6px; }
+.sheet .theme { color: #A9822E; font-weight: 700; margin-bottom: 14px; }
+.sheet .muted { color: #5C6B60; font-size: 0.95rem; }
+.sheet .event { margin-top: 18px; padding: 14px 16px 4px; border: 1px solid var(--gold-line); border-radius: 10px; background: rgba(201, 162, 74, 0.1); }
+.sheet .event h3 { margin-top: 0; }
+.sheet a { color: #2B5E43; }
+.sheet .placeholder {
+  display: none;
+  border: 1px dashed var(--gold-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  color: #5C6B60;
+}
+body.preview .sheet .placeholder.has { display: block; }
+.sheet .close {
+  margin-top: 12px;
+  font: inherit;
+  font-weight: 700;
+  background: var(--sheet-ink);
+  color: var(--sheet);
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+.sheet .close:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 3px; }
+
+footer {
+  margin-top: 48px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  max-width: 36em;
+}
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(84px, auto); gap: 9px; }
+  .wrap { padding-top: 32px; }
+}
+@media (max-width: 380px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  .door.big { grid-column: span 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door button { transition: none; }
+  .door.shake button { animation: none; }
+  .toast { transition: none; }
+}
+
+/* Türchen 24 */
+.door.d24 button { background: linear-gradient(140deg, #F1D78C, #C9A24A 55%, #A9822E); color: #173F2E; box-shadow: 0 0 0 1px rgba(255,255,255,0.5) inset, 0 0 26px -4px rgba(226,190,99,0.65), 0 10px 20px -8px var(--shadow); }
+.door.d24 .bow path { fill: #173F2E; }
+.door.d24 .knob { background: #173F2E; }
+dialog.special { border-top: 8px solid #C9A24A; background: linear-gradient(180deg, #FFF6DD, var(--sheet) 220px); }
+dialog.special .sheet .day { font-size: 4.4rem; }
+.sheet .turn { font-family: "Gloock", Georgia, serif; font-size: 1.35rem; color: #2B5E43; margin: 18px 0; }
+.sheet .gift { position: relative; margin: 8px 0 20px; padding: 26px 22px 18px; border-radius: 14px; background: #173F2E; color: #F4EBD3; text-align: center; box-shadow: 0 0 0 2px #C9A24A inset, 0 0 0 6px #173F2E inset, 0 0 0 7px rgba(201,162,74,0.6) inset; }
+.sheet .gift-star { width: 34px; height: 34px; fill: #E2BE63; margin-bottom: 6px; }
+.sheet .gift-kicker { color: #E2BE63; margin: 0 0 4px; font-size: 0.95rem; }
+.sheet .gift h3 { color: #F4EBD3; font-size: 1.55rem; margin: 0 0 6px; line-height: 1.2; }
+.sheet .gift-sub { color: #E2BE63; font-size: 1.1rem; margin: 0 0 16px; }
+.sheet .gift-contact { font-size: 0.95rem; color: #CFC6A6; margin: 0; }
+.sheet .gift a { color: #F1D78C; }
+.sheet .signoff { font-family: "Gloock", Georgia, serif; font-size: 1.15rem; }
+.sparkles { display: none; position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 14px; }
+dialog.special .sparkles { display: block; }
+.sparkles i { position: absolute; width: 8px; height: 8px; background: #E2BE63; clip-path: polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); opacity: 0; animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .sparkles i { animation: none; opacity: .7; } }
+
+.sheet .gift-when { color: #F4EBD3; font-weight: 700; margin: 0 0 16px; }
+.sheet .gift-body { text-align: left; border-top: 1px solid rgba(201,162,74,0.45); padding-top: 14px; }
+.sheet .gift-body p, .sheet .gift-body li { color: #E9E1C8; }
+.sheet .gift-body ul { margin: 0 0 12px; padding-left: 1.2em; }
+.sheet .gift-body li { margin-bottom: 4px; }
+.sheet .gift-offer { margin-top: 16px; padding: 16px 12px 18px; border-radius: 10px; background: rgba(226,190,99,0.12); border: 1px dashed #C9A24A; }
+.sheet .gift-price { font-family: "Gloock", Georgia, serif; font-size: 2.2rem; color: #F1D78C; margin: 4px 0; line-height: 1.1; }
+.sheet .gift-price s { font-size: 1.1rem; color: #CFC6A6; margin-left: 6px; }
+.sheet .gift-note { color: #F4EBD3; font-size: 0.95rem; margin: 0 0 14px; }
+.sheet .gift-btn { display: inline-block; background: #E2BE63; color: #173F2E !important; text-decoration: none; font-weight: 700; padding: 11px 20px; border-radius: 999px; }
+.sheet .gift-btn:focus-visible { outline: 3px solid #F4EBD3; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="star-top" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l5.6 15.4L46 18l-13 10.2L37.4 44 24 34.8 10.6 44 15 28.2 2 18l16.4-.6z" fill="#E2BE63"/></svg>
+    <h1>Advent fürs Nervensystem</h1>
+    <p>24 kleine Pausen für den Dezember. Jeden Tag öffnet sich ein Türchen mit einem Impuls, der in wenigen Minuten machbar ist.</p>
+    <div class="preview-note">Vorschau: Alle Türchen sind geöffnet und Platzhalter für Audios und Geschenk sind sichtbar. Deine Patientinnen sehen diese Hinweise nicht.</div>
+  </header>
+  <svg class="garland" viewBox="0 0 980 26" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 4 Q122 26 245 4 T490 4 T735 4 T980 4" fill="none" stroke="#2F6B4C" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#E2BE63"><circle cx="61" cy="13" r="4"/><circle cx="183" cy="13" r="4"/><circle cx="306" cy="13" r="4"/><circle cx="428" cy="13" r="4"/><circle cx="551" cy="13" r="4"/><circle cx="673" cy="13" r="4"/><circle cx="796" cy="13" r="4"/><circle cx="918" cy="13" r="4"/></g>
+  </svg>
+
+  <main class="grid" id="grid" aria-label="Adventskalender mit 24 Türchen"></main>
+
+  <footer>
+    Ein Adventskalender von Lisa Goldschmidt, Goldgesund in Berlin-Tempelhof. Die Impulse sind Anregungen für den Alltag und ersetzen keine Behandlung.
+  </footer>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet">
+    <div class="sparkles" aria-hidden="true"><i style="left:8%;top:6%;animation-delay:0s"></i><i style="left:88%;top:4%;animation-delay:0.6s"></i><i style="left:72%;top:14%;animation-delay:1.2s"></i><i style="left:18%;top:20%;animation-delay:1.8s"></i><i style="left:94%;top:30%;animation-delay:0.9s"></i><i style="left:4%;top:40%;animation-delay:1.5s"></i><i style="left:60%;top:3%;animation-delay:2.1s"></i><i style="left:40%;top:10%;animation-delay:0.3s"></i></div>
+    <p class="day" id="sheet-day"></p>
+    <h2 id="sheet-title"></h2>
+    <div id="sheet-text"></div>
+    <div class="placeholder" id="sheet-placeholder"></div>
+    <button class="close" id="sheet-close" type="button">Schließen</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DAYS = {
+  1: ["Willkommen", "Schön, dass du dabei bist. Leg heute eine Hand auf dein Brustbein und atme dreimal tief aus. Mehr braucht es nicht für den Anfang."],
+  2: ["Langes Ausatmen", "Atme 4 Sekunden ein und 6 Sekunden aus, für eine Minute. Das längere Ausatmen ist wie ein leises Signal an deinen Körper: Du darfst runterfahren."],
+  3: ["Orientierung", "Schau dich langsam im Raum um und benenne innerlich fünf Dinge, die du siehst. So kommt dein Nervensystem im Hier und Jetzt an."],
+  4: ["Summen", "Summe heute eine Minute lang einen tiefen Ton, gern unter der Dusche. Spür, wie es in Brust und Kehle vibriert."],
+  5: ["Seufzen erlaubt", "Atme zweimal kurz durch die Nase ein, dann lang durch den Mund aus. Der „Seufzer-Atem“ hilft, Spannung loszulassen."],
+  6: ["Du bist nicht allein", ""],
+  7: ["Wärme", "Leg heute Abend eine Wärmflasche auf deinen Bauch oder unteren Rücken. Wärme ist eine der einfachsten Arten, dem Körper Sicherheit zu vermitteln."],
+  8: ["Kiefer lösen", "Lass deine Zähne einen Spalt auseinander, die Zunge liegt weich im Mund. Massiere mit kreisenden Fingern sanft die Muskeln vor deinen Ohren."],
+  9: ["Nacken", "Neige den Kopf langsam zur rechten Schulter, atme dreimal, dann links. Ganz ohne Ziehen – nur so weit, wie es angenehm ist."],
+  10: ["Zwerchfell", "Leg die Hände seitlich an deine unteren Rippen und atme in die Hände hinein. Spür, wie sich dein Brustkorb wie ein Schirm weitet."],
+  11: ["Becken kreisen", "Im Stehen oder auf einem Ball: Lass dein Becken zehnmal langsam kreisen, dann andersherum. Beweglichkeit beginnt oft in der Mitte."],
+  12: ["Schütteln", "Schüttle eine Minute lang Hände, Arme und Beine aus, als würdest du Wasser abschütteln. Tiere machen das nach Stress ganz selbstverständlich."],
+  13: ["Dritter Advent", "Ein kurzer Bodyscan, 3 Minuten: von den Füßen bis zum Scheitel, einfach wahrnehmen, nichts verändern."],
+  14: ["Füße erden", "Roll deine Fußsohlen eine Minute über einen Tennisball oder eine Rolle. Dann stell beide Füße fest auf den Boden und spür den Kontakt."],
+  15: ["Rhythmen beobachten", "Notiere heute in einem Satz, wie du dich fühlst: Energie, Schlaf, Stimmung. Wer regelmäßig hinschaut, erkennt die eigenen Rhythmen."],
+  16: ["Schlafritual", "Eine Stunde vor dem Schlafen: Licht dimmen, Bildschirm weg, eine Tasse warmer Tee. Dein Körper liebt Wiederholung."],
+  17: ["Kühlen Kopf bewahren", "Wenn dir warm wird: Atme langsam durch die Nase aus, kühl die Handgelenke unter Wasser. Kleine Pausen schaffen Raum."],
+  18: ["Beckenboden spüren", "Setz dich aufrecht hin und spür beim Ausatmen, wie sich der Beckenboden sanft hebt. Beim Einatmen darf er wieder weich werden."],
+  19: ["Nährende Mahlzeit", "Gönn dir heute eine warme Mahlzeit in Ruhe, ohne Handy. Langsames Essen ist auch eine Form von Selbstfürsorge."],
+  20: ["Vierter Advent", "Eine Meditation für deinen Bauchraum, 3 Minuten: Hände auf den Unterbauch, atmen, ankommen."],
+  21: ["Wintersonnenwende", "Die längste Nacht des Jahres. Zünde eine Kerze an und frag dich: Was darf ich loslassen, bevor das Licht zurückkommt?"],
+  22: ["Erlaubnis", "Sag dir heute einen Satz, der entlastet: „Ich darf weniger machen.“ Oder: „Es muss nicht perfekt sein.“ Schreib ihn auf einen Zettel an den Spiegel."],
+  23: ["Rauhnächte vorbereiten", "Ab dem 25. beginnen die Rauhnächte. Leg dir ein Heft bereit und notiere jeden Abend einen Gedanken, Traum oder Wunsch fürs neue Jahr."],
+  24: ["Ein Geschenk für dich und dein neues Jahr", "Danke, dass du diese 24 Tage mit mir gegangen bist. Ich wünsche dir ruhige, warme Feiertage."]
+};
+
+// Reihenfolge und Größe der Türchen wie bei einem echten Kalender
+const LAYOUT = [
+  [7,""],[18,"tall"],[3,""],[24,"big"],[11,""],[20,"wide"],
+  [1,""],[14,""],[9,"tall"],[22,""],[5,""],[16,"wide"],
+  [12,""],[2,""],[21,"wide"],[8,""],[17,""],[4,"tall"],
+  [23,""],[10,""],[15,""],[6,"wide"],[19,""],[13,""]
+];
+
+const RICH = {
+  1: `
+    <p>Schön, dass du da bist. Der Dezember ist für viele von uns der vollste Monat des Jahres: Termine, Geschenke, Erwartungen, und irgendwo dazwischen du selbst.</p>
+    <p>Ich möchte dir in den nächsten 24 Tagen jeden Tag eine kleine Pause schenken. Nichts, was du leisten musst. Nur ein Moment, in dem du bei dir ankommst.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Setz oder stell dich hin, wie es gerade bequem ist.</li>
+      <li>Leg eine Hand auf dein Brustbein.</li>
+      <li>Atme dreimal tief ein und lass den Atem jedes Mal etwas länger ausströmen.</li>
+      <li>Spür nach: Wie fühlt sich dein Körper jetzt an?</li>
+    </ol>
+    <p>Mehr braucht es nicht für den Anfang.</p>`,
+  2: `
+    <p>Wenn es hektisch wird, atmen wir oft schneller und flacher, meist ohne es zu merken. Das ist keine Schwäche, sondern ein uralter Schutzmechanismus deines Körpers.</p>
+    <p>Das Schöne ist: Über den Atem kannst du deinem Körper auch das Gegenteil zeigen. Ein langes Ausatmen ist wie ein leises Signal: Du darfst jetzt runterfahren.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Atme 4 Sekunden durch die Nase ein.</li>
+      <li>Atme 6 Sekunden langsam aus, gern durch leicht geöffnete Lippen.</li>
+      <li>Wiederhole das etwa eine Minute lang.</li>
+      <li>Wenn das Zählen dich stresst, lass es weg und mach einfach das Ausatmen etwas länger als das Einatmen.</li>
+    </ol>`,
+  3: `
+    <p>Kennst du das Gefühl, mit den Gedanken schon drei Termine weiter zu sein, während du noch beim Frühstück sitzt? Der Kopf plant, sorgt sich und erinnert sich, und der Körper kommt kaum hinterher.</p>
+    <p>Eine der einfachsten Arten, wieder im Hier und Jetzt anzukommen, ist ganz bewusst hinzuschauen. Tiere machen das ständig: Sie halten kurz inne und schauen sich um.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Dreh deinen Kopf langsam und lass deinen Blick durch den Raum wandern.</li>
+      <li>Bleib an Dingen hängen, die dir gefallen: eine Farbe, ein Licht, eine Form.</li>
+      <li>Benenne innerlich fünf Dinge, die du siehst.</li>
+      <li>Spür nach, ob sich dein Atem oder deine Schultern verändert haben.</li>
+    </ol>`,
+  4: `
+    <p>Als Kinder haben wir ganz selbstverständlich vor uns hin gesummt. Irgendwann hören die meisten von uns damit auf, dabei ist Summen eine wunderbar einfache Art, sich selbst zu spüren.</p>
+    <p>Beim Summen wird dein Ausatmen ganz von allein länger, und die Vibration in Brust und Kehle kann sich angenehm beruhigend anfühlen.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Such dir einen Ort, an dem du dich ungestört fühlst. Die Dusche ist perfekt.</li>
+      <li>Atme ein und summe beim Ausatmen einen tiefen, bequemen Ton.</li>
+      <li>Leg eine Hand auf deine Brust und spür die Vibration.</li>
+      <li>Summe so etwa eine Minute lang, gern auch eine Melodie, die du magst.</li>
+    </ol>`,
+  5: `
+    <p>Wie oft hast du heute schon geseufzt? Vielleicht hast du es dir sogar verkniffen, weil es nach schlechter Laune klingt.</p>
+    <p>Dabei ist Seufzen etwas ganz Natürliches. Dein Körper nutzt es, um Spannung loszulassen. Heute darfst du es ganz bewusst tun.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Atme durch die Nase ein.</li>
+      <li>Setz oben noch einen kleinen zweiten Atemzug drauf.</li>
+      <li>Lass die Luft lang und hörbar durch den Mund ausströmen, gern mit einem echten Seufzer.</li>
+      <li>Wiederhole das zwei- bis dreimal und spür nach, wie sich deine Schultern anfühlen.</li>
+    </ol>`,
+  6: `
+    <p>Heute ist Nikolaus, der Tag, an dem jemand an dich denkt und dir etwas vor die Tür stellt. Mein Geschenk für dich ist eine Einladung.</p>
+    <p>So viele Menschen erzählen mir, dass sie sich nicht gehört fühlen. Dass sie spüren, dass etwas nicht stimmt, und trotzdem niemand richtig zuhört. Dass sie mit vielem allein sind. Und oft denke ich: Wenn ihr euch doch kennen würdet.</p>
+    <p>Deshalb gibt es ab Januar den Goldkreis, eine kleine, geschützte Runde für Frauen. Wir hören einander zu, teilen Erfahrungen und stärken uns gegenseitig. Ohne Bewertung, ohne Ratschläge, auf Augenhöhe. Du musst nichts erzählen, wenn du nicht möchtest. Einfach da sein ist genauso willkommen.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Leg eine Hand auf dein Brustbein, die andere auf deinen Bauch.</li>
+      <li>Atme ein paar Mal ruhig ein und lang aus.</li>
+      <li>Frag dich innerlich: „Was möchte ich gerade gehört wissen?“</li>
+      <li>Lass die Antwort kommen, ohne sie zu bewerten. Sag sie dir leise selbst oder schreib sie auf.</li>
+    </ol>
+    <div class="event">
+      <h3>Der erste Goldkreis</h3>
+      <p>📅 Dienstag, 26. Januar 2027, 18:00 Uhr<br>
+      📍 Goldgesund, Furkastraße 53, Berlin-Tempelhof<br>
+      💛 auf Spendenbasis</p>
+      <p>Anmeldung per WhatsApp oder an <a href="mailto:lisa.goldschmidt@stressfrei-er-leben.de">lisa.goldschmidt@stressfrei-er-leben.de</a></p>
+    </div>`,
+  7: `
+    <p>Erinnerst du dich, wie gut sich als Kind eine warme Decke oder eine Wärmflasche angefühlt hat? Wärme gehört zu den ältesten Zeichen von Geborgenheit.</p>
+    <p>Gerade in der dunklen Jahreszeit sehnt sich der Körper danach. Heute Abend darfst du dir genau das gönnen.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Mach dir eine Wärmflasche oder ein Kirschkernkissen warm.</li>
+      <li>Leg dich bequem hin und leg die Wärme auf deinen Bauch oder unteren Rücken.</li>
+      <li>Leg deine Hände darauf und atme ruhig.</li>
+      <li>Bleib ein paar Minuten liegen und genieß, wie sich die Wärme ausbreitet.</li>
+    </ol>`,
+  8: `
+    <p>In meiner Praxis sehe ich es fast täglich: Viele Menschen tragen ihren Stress im Kiefer. Wir beißen die Zähne zusammen, im wörtlichen wie im übertragenen Sinn, oft auch nachts.</p>
+    <p>Ein lockerer Kiefer kann sich auf Nacken, Schultern und sogar den Atem auswirken. Lass uns heute ein bisschen loslassen.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Lass deine Zähne einen kleinen Spalt auseinander, die Lippen dürfen sich berühren.</li>
+      <li>Lass deine Zunge weich im Mund liegen.</li>
+      <li>Leg deine Fingerspitzen auf die Muskeln vor deinen Ohren und massiere sie mit kleinen, sanften Kreisen.</li>
+      <li>Öffne zum Schluss den Mund ein paar Mal langsam, und wenn ein Gähnen kommt, lass es zu.</li>
+    </ol>`,
+  9: `
+    <p>Handy, Laptop, Einkaufstüten, Kinder auf dem Arm: Unser Nacken trägt im Alltag eine ganze Menge. Kein Wunder, dass er sich in stressigen Zeiten oft fest anfühlt.</p>
+    <p>Heute geht es nicht ums Dehnen, bis es zieht. Es geht darum, deinem Nacken ein bisschen Aufmerksamkeit und sanfte Bewegung zu schenken.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Setz dich aufrecht hin und lass die Schultern sinken.</li>
+      <li>Neige deinen Kopf langsam zur rechten Schulter und atme dort dreimal ruhig.</li>
+      <li>Komm zur Mitte zurück und wechsle zur linken Seite.</li>
+      <li>Geh nur so weit, wie es sich angenehm anfühlt.</li>
+    </ol>`,
+  10: `
+    <p>Dein Zwerchfell ist dein wichtigster Atemmuskel. Es liegt wie eine Kuppel unter deinen Rippen und bewegt sich bei jedem einzelnen Atemzug.</p>
+    <p>Wenn wir angespannt sind, atmen wir oft nur noch in den oberen Brustkorb. Heute laden wir den Atem ein, wieder etwas mehr Raum zu bekommen.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Leg deine Hände seitlich an deine unteren Rippen.</li>
+      <li>Atme ruhig ein und spür, wie sich der Brustkorb in deine Hände hinein weitet, wie ein Schirm, der sich öffnet.</li>
+      <li>Lass beim Ausatmen alles wieder weich werden.</li>
+      <li>Wiederhole das fünf- bis zehnmal in deinem eigenen Tempo.</li>
+    </ol>`,
+  11: `
+    <p>Viele von uns sitzen den größten Teil des Tages: am Schreibtisch, im Auto, auf dem Sofa. Das Becken, unsere Mitte, wird dabei oft ganz still.</p>
+    <p>Dabei liebt es Bewegung. Heute bringen wir ein bisschen Leichtigkeit hinein, ganz ohne Sportprogramm.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Stell dich hüftbreit hin, die Knie leicht gebeugt, oder setz dich auf einen Gymnastikball.</li>
+      <li>Leg die Hände auf deine Hüften.</li>
+      <li>Lass dein Becken zehnmal langsam im Kreis wandern, dann zehnmal andersherum.</li>
+      <li>Wenn du magst, mach Musik an und lass die Bewegung größer und runder werden.</li>
+    </ol>`,
+  12: `
+    <p>Hast du schon einmal beobachtet, wie sich ein Hund nach einer aufregenden Situation schüttelt? Tiere haben eine ganz natürliche Art, Anspannung aus dem Körper zu bewegen.</p>
+    <p>Wir Menschen haben das oft verlernt. Heute holen wir es zurück, auch wenn es sich vielleicht erst etwas albern anfühlt.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Stell dich mit beiden Füßen fest auf den Boden.</li>
+      <li>Schüttle deine Hände locker aus, als würdest du Wasser abschütteln.</li>
+      <li>Lass die Bewegung in Arme, Schultern und Beine wandern.</li>
+      <li>Schüttle etwa eine Minute lang, dann steh still und spür nach.</li>
+    </ol>`,
+  13: `
+    <p>Heute ist der dritte Advent. Drei Kerzen brennen schon, und vielleicht merkst du, wie schnell die Tage gerade vergehen.</p>
+    <p>Lass uns heute einmal durch deinen ganzen Körper reisen. Nicht um etwas zu verändern, sondern nur, um wahrzunehmen, was da ist.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Setz oder leg dich bequem hin und schließ die Augen, wenn es sich gut anfühlt.</li>
+      <li>Richte deine Aufmerksamkeit auf deine Füße. Wie fühlen sie sich an?</li>
+      <li>Wandere langsam weiter: Beine, Becken, Bauch, Rücken, Brust, Arme, Nacken, Gesicht.</li>
+      <li>Nimm einfach wahr, was du spürst, ohne es zu bewerten. Zum Schluss spür deinen ganzen Körper auf einmal.</li>
+    </ol>`,
+  14: `
+    <p>Unsere Füße tragen uns den ganzen Tag, und doch schenken wir ihnen kaum Beachtung. Meist stecken sie in Schuhen, und wir spüren sie erst, wenn sie wehtun.</p>
+    <p>Dabei sind sie unsere Verbindung zum Boden. Wer seine Füße spürt, fühlt sich oft auch innerlich etwas stabiler.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Zieh Schuhe und Socken aus, wenn es geht.</li>
+      <li>Roll eine Fußsohle etwa eine Minute über einen Tennisball oder eine kleine Rolle, dann die andere.</li>
+      <li>Stell beide Füße fest auf den Boden.</li>
+      <li>Spür den Kontakt: Wo berühren deine Füße den Boden, wo nicht?</li>
+    </ol>`,
+  15: `
+    <p>Wir alle leben in Rhythmen. Energie, Schlaf und Stimmung verändern sich über den Tag, die Woche und die Jahreszeiten, bei vielen auch über den Monat.</p>
+    <p>Viele erzählen mir, dass sie sich selbst manchmal nicht mehr verstehen. Ein erster Schritt kann sein, einfach hinzuschauen, ohne gleich etwas ändern zu wollen.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Nimm dir ein kleines Heft oder eine Notiz-App.</li>
+      <li>Schreib das heutige Datum auf.</li>
+      <li>Notiere in ein paar Worten: Wie ist deine Energie? Wie hast du geschlafen? Wie ist deine Stimmung?</li>
+      <li>Wenn du magst, mach das ab heute jeden Tag. Nach ein paar Wochen erkennst du vielleicht deine eigenen Muster.</li>
+    </ol>`,
+  16: `
+    <p>Schlaf ist eines der Themen, über die ich in meiner Praxis am häufigsten spreche. Gerade in stressigen Zeiten und in den Wechseljahren wird er für viele zur Herausforderung.</p>
+    <p>Unser Körper liebt Wiederholung. Ein kleines Abendritual kann ihm helfen zu verstehen: Jetzt ist der Tag vorbei.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Dimm etwa eine Stunde vor dem Schlafen das Licht in deiner Wohnung.</li>
+      <li>Leg Handy und Laptop weg, am besten in ein anderes Zimmer.</li>
+      <li>Mach dir eine Tasse warmen Tee, zum Beispiel Melisse oder Lavendel.</li>
+      <li>Wiederhole jeden Abend die gleichen kleinen Schritte in der gleichen Reihenfolge.</li>
+    </ol>`,
+  17: `
+    <p>Volle Läden, lange Schlangen, eine Diskussion am Familientisch, die plötzlich hitzig wird: In der Adventszeit gibt es viele Momente, in denen uns sprichwörtlich heiß wird.</p>
+    <p>Dann ist es gut, ein paar kleine Werkzeuge zu kennen, mit denen du dir mitten im Trubel etwas Abkühlung und Raum verschaffen kannst.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Wenn du merkst, dass es in dir hochkocht, halte kurz inne.</li>
+      <li>Atme langsam durch die Nase ein und noch langsamer durch den Mund aus.</li>
+      <li>Halte deine Handgelenke einen Moment unter kühles Wasser oder leg dir ein kühles Tuch in den Nacken.</li>
+      <li>Wenn es geht, geh für ein paar Atemzüge an die frische Luft, bevor du antwortest.</li>
+    </ol>`,
+  18: `
+    <p>Der Beckenboden ist eine der verborgensten Muskelgruppen unseres Körpers. Er trägt unsere Organe und ist eng mit unserem Atem verbunden.</p>
+    <p>Viele spüren ihn kaum, bis er sich irgendwann bemerkbar macht, zum Beispiel nach einer Geburt oder mit den Jahren. Heute lernen wir ihn ein bisschen besser kennen, ganz sanft.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Setz dich aufrecht auf einen Stuhl, beide Füße auf dem Boden.</li>
+      <li>Spür deine Sitzbeinhöcker, die beiden Knochen, auf denen du sitzt.</li>
+      <li>Spür beim Ausatmen, wie sich der Beckenboden sanft hebt, als würdest du eine Murmel nach oben ziehen.</li>
+      <li>Lass ihn beim Einatmen wieder ganz weich und weit werden. Wiederhole das fünfmal.</li>
+    </ol>`,
+  19: `
+    <p>In der Adventszeit essen viele von uns nebenbei: am Schreibtisch, im Stehen, zwischen zwei Terminen. Der Körper bekommt Nahrung, aber kaum Aufmerksamkeit.</p>
+    <p>Heute darf eine Mahlzeit ein kleines Ritual sein. Warm, in Ruhe und ganz für dich.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Koch oder wärm dir etwas Warmes: eine Suppe, einen Eintopf, einen Porridge.</li>
+      <li>Setz dich an einen Tisch und leg das Handy weg.</li>
+      <li>Atme vor dem ersten Bissen einmal tief durch und schau dir dein Essen an.</li>
+      <li>Iss langsam und spür nach, wie es sich anfühlt, satt und gewärmt zu werden.</li>
+    </ol>`,
+  20: `
+    <p>Heute brennt die vierte Kerze. Weihnachten ist ganz nah, und vielleicht spürst du gerade besonders viel: Vorfreude, Trubel, vielleicht auch Erschöpfung.</p>
+    <p>Für viele Menschen ist der Bauch ein Ort, an dem sich Gefühle sammeln. Heute schenken wir ihm ein paar Minuten Aufmerksamkeit.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Leg dich bequem hin, gern mit einem Kissen unter den Knien.</li>
+      <li>Leg beide Hände auf deinen Unterbauch.</li>
+      <li>Atme ruhig in deine Hände hinein und spür, wie sich der Bauch hebt und senkt.</li>
+      <li>Sag dir innerlich bei jedem Ausatmen: „Ich bin hier.“ Bleib so ein paar Minuten liegen.</li>
+    </ol>`,
+  21: `
+    <p>Heute ist die längste Nacht des Jahres. Ab morgen werden die Tage wieder länger, ganz langsam kehrt das Licht zurück.</p>
+    <p>Seit jeher ist das ein Moment zum Innehalten. Was hat dich in diesem Jahr begleitet? Und was darfst du zurücklassen?</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Zünde am Abend eine Kerze an und mach das große Licht aus.</li>
+      <li>Setz dich davor und atme ein paar Mal ruhig.</li>
+      <li>Frag dich: „Was darf ich loslassen, bevor das Licht zurückkommt?“</li>
+      <li>Schreib es auf einen Zettel. Wenn du magst, zerreiß ihn danach oder verbrenne ihn sicher in einer feuerfesten Schale.</li>
+    </ol>`,
+  22: `
+    <p>So viele Menschen, die zu mir kommen, haben einen hohen Anspruch an sich selbst. Alles soll schön werden, alle sollen zufrieden sein. Gerade an Weihnachten.</p>
+    <p>Heute schenke ich dir etwas, das wir uns selbst viel zu selten geben: die Erlaubnis, dass es auch einfach gut genug sein darf.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Lies dir diese Sätze in Ruhe durch: „Ich darf weniger machen.“ „Es muss nicht perfekt sein.“ „Ich darf Nein sagen.“</li>
+      <li>Spür nach, welcher Satz in dir etwas berührt.</li>
+      <li>Schreib ihn auf einen Zettel.</li>
+      <li>Kleb ihn an deinen Spiegel und lies ihn dir in den nächsten Tagen jeden Morgen vor.</li>
+    </ol>`,
+  23: `
+    <p>Übermorgen beginnen die Rauhnächte, die zwölf Nächte zwischen den Jahren. In vielen Traditionen gelten sie als besondere Zeit für Rückschau, Stille und Wünsche.</p>
+    <p>Du musst nichts glauben oder befolgen, um sie für dich zu nutzen. Sie können einfach eine Einladung sein, zwischen den Jahren bewusst innezuhalten.</p>
+    <h3>So geht's: eine kleine Übung für heute</h3>
+    <ol>
+      <li>Leg dir ein schönes Heft oder Notizbuch bereit.</li>
+      <li>Such dir einen festen Platz dafür, vielleicht neben deinem Bett.</li>
+      <li>Nimm dir ab dem 25. Dezember jeden Abend ein paar Minuten Zeit.</li>
+      <li>Notiere einen Gedanken, einen Traum oder einen Wunsch fürs neue Jahr.</li>
+    </ol>`,
+  24: `
+    <p>Heute ist Heiligabend, und mein letztes Türchen gehört ganz dir.</p>
+    <p>Vielleicht kennst du das: Das Jahr endet, und du bist einfach nur erschöpft. Du nimmst dir vor, im neuen Jahr besser auf dich zu achten, und dann holt dich der Alltag schneller ein, als dir lieb ist.</p>
+    <p class="turn">Diesmal darf es anders werden.</p>
+    <div class="gift">
+      <svg class="gift-star" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l5.6 15.4L46 18l-13 10.2L37.4 44 24 34.8 10.6 44 15 28.2 2 18l16.4-.6z"/></svg>
+      <h3>Stressfreier ins neue Jahr starten</h3>
+      <p class="gift-sub">8 Sonntagabende für dein Nervensystem</p>
+      <p class="gift-when">📅 Ab 10. Januar, jeden Sonntag von 19 bis 20 Uhr, online in einer kleinen Runde</p>
+      <div class="gift-body">
+        <p>An jedem Abend schauen wir uns einen Stressor an, der dir Kraft raubt.</p>
+        <p>Du bekommst:</p>
+        <ul>
+          <li>einen kurzen Input</li>
+          <li>Übungen zum direkten Mitmachen</li>
+          <li>Raum für Austausch mit Menschen, denen es geht wie dir</li>
+        </ul>
+        <p>Am Ende hast du deinen persönlichen Werkzeugkoffer für ein gelasseneres Jahr.</p>
+      </div>
+      <div class="gift-offer">
+        <p class="gift-kicker">🎁 Mein Weihnachtsgeschenk an dich</p>
+        <p class="gift-price">109 € <s>129 €</s></p>
+        <p class="gift-note">Frühbucherpreis bis zum 6. Januar · nur 12 Plätze</p>
+        <a class="gift-btn" href="mailto:lisa.goldschmidt@stressfrei-er-leben.de?subject=Stressfreier%20ins%20neue%20Jahr%20starten">Weitere Infos und Anmeldung per Mail</a>
+      </div>
+    </div>
+    <p class="signoff">Ich wünsche dir von Herzen ein friedliches, warmes Weihnachtsfest. Und ich freue mich darauf, mit dir ins neue Jahr zu starten.<br><br>Deine Lisa 💛</p>`
+};
+
+const YEAR = 2026;
+const STORE_KEY = "goldgesund-advent-2026-opened";
+const isPreview = () => location.hash === "#vorschau";
+
+function loadOpened() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch (e) { return new Set(); }
+}
+function saveOpened(set) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify([...set])); } catch (e) {}
+}
+function isUnlocked(day) {
+  if (isPreview()) return true;
+  return new Date() >= new Date(YEAR, 11, day, 0, 0, 0);
+}
+
+const grid = document.getElementById("grid");
+const opened = loadOpened();
+const dialog = document.getElementById("sheet");
+const toast = document.getElementById("toast");
+let toastTimer;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function showSheet(day) {
+  const [title, text, ph] = DAYS[day];
+  dialog.classList.toggle("special", day === 24);
+  document.getElementById("sheet-day").textContent = day + ".";
+  document.getElementById("sheet-title").textContent = title;
+  const textEl = document.getElementById("sheet-text");
+  if (RICH[day]) { textEl.innerHTML = RICH[day]; }
+  else { textEl.innerHTML = ""; const para = document.createElement("p"); para.textContent = text; textEl.appendChild(para); }
+  textEl.scrollTop = 0;
+  const phEl = document.getElementById("sheet-placeholder");
+  phEl.textContent = ph || "";
+  phEl.classList.toggle("has", !!ph);
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
+}
+document.getElementById("sheet-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+
+function render() {
+  document.body.classList.toggle("preview", isPreview());
+  grid.innerHTML = "";
+  LAYOUT.forEach(([day, size], i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "door c" + ((i * 3 + day) % 4 + 1) + (size ? " " + size : "");
+    if (day === 24) wrap.classList.add("d24");
+    const isOpen = isPreview() || opened.has(day);
+    if (isOpen) wrap.classList.add("opened");
+
+    const inside = document.createElement("div");
+    inside.className = "inside";
+    inside.innerHTML = "<div><span>" + day + ".</span>" + DAYS[day][0] + "</div>";
+    inside.addEventListener("click", () => showSheet(day));
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Türchen " + day + (isOpen ? ", geöffnet: " + DAYS[day][0] : ""));
+    const bow = (day === 24 || day % 6 === 0) ? '<svg class="bow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l5.6 15.4L46 18l-13 10.2L37.4 44 24 34.8 10.6 44 15 28.2 2 18l16.4-.6z" fill="#E2BE63"/></svg>' : '';
+    btn.innerHTML = '<span class="num">' + day + '</span><span class="knob" aria-hidden="true"></span>' + bow;
+    btn.addEventListener("click", () => {
+      if (wrap.classList.contains("opened")) { showSheet(day); return; }
+      if (!isUnlocked(day)) {
+        wrap.classList.remove("shake");
+        void wrap.offsetWidth;
+        wrap.classList.add("shake");
+        showToast("Noch ein bisschen Geduld: Dieses Türchen öffnet sich am " + day + ". Dezember.");
+        return;
+      }
+      wrap.classList.add("opened");
+      opened.add(day);
+      saveOpened(opened);
+      btn.setAttribute("aria-label", "Türchen " + day + ", geöffnet: " + DAYS[day][0]);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => showSheet(day), reduce ? 0 : 550);
+    });
+
+    wrap.appendChild(inside);
+    wrap.appendChild(btn);
+    grid.appendChild(wrap);
+  });
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
